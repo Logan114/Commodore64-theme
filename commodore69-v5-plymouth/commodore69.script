@@ -1,0 +1,162 @@
+# ============================================================
+#  Commodore 69 Plymouth Boot Theme  v5
+#  Solid PNG backgrounds — no SetColor, no &&/||
+# ============================================================
+
+global.PWD_R = 0.784; global.PWD_G = 0.753; global.PWD_B = 0.941;
+global.FSIZE   = 37;
+global.LHEIGHT = 57;
+
+# Screen is fixed 1920x1080; bg.png fills it, screen.png is the
+# inner dark rectangle (1756x950, offset 82,65)
+global.BX = 82;
+global.BY = 65;
+
+bg_spr = Sprite(Image("bg.png"));
+bg_spr.SetX(0);
+bg_spr.SetY(0);
+bg_spr.SetZ(0);
+
+scr_spr = Sprite(Image("screen.png"));
+scr_spr.SetX(global.BX);
+scr_spr.SetY(global.BY);
+scr_spr.SetZ(1);
+
+global.TX = global.BX + 44;
+global.TY = global.BY + 33;
+
+s0 = Sprite(Image("line0.png"));
+s0.SetX(global.TX); s0.SetY(global.TY + 0 * global.LHEIGHT); s0.SetZ(2);
+
+s2 = Sprite(Image("line2.png"));
+s2.SetX(global.TX); s2.SetY(global.TY + 2 * global.LHEIGHT); s2.SetZ(2);
+
+s4 = Sprite(Image("line4.png"));
+s4.SetX(global.TX); s4.SetY(global.TY + 4 * global.LHEIGHT); s4.SetZ(2);
+
+global.s5 = Sprite(Image("line5.png"));
+global.s5.SetX(global.TX); global.s5.SetY(global.TY + 5 * global.LHEIGHT); global.s5.SetZ(2);
+global.s5.SetOpacity(0);
+
+global.s6 = Sprite(Image("line6.png"));
+global.s6.SetX(global.TX); global.s6.SetY(global.TY + 6 * global.LHEIGHT); global.s6.SetZ(2);
+global.s6.SetOpacity(0);
+
+global.s7 = Sprite(Image("line7.png"));
+global.s7.SetX(global.TX); global.s7.SetY(global.TY + 7 * global.LHEIGHT); global.s7.SetZ(2);
+global.s7.SetOpacity(0);
+
+global.s8 = Sprite(Image("line8.png"));
+global.s8.SetX(global.TX); global.s8.SetY(global.TY + 8 * global.LHEIGHT); global.s8.SetZ(2);
+global.s8.SetOpacity(0);
+
+global.cur = Sprite(Image("cursor.png"));
+global.cur.SetX(global.TX);
+global.cur.SetY(global.TY + 9 * global.LHEIGHT);
+global.cur.SetZ(2);
+global.cur.SetOpacity(0);
+
+global.PWD_Y    = global.TY + 11 * global.LHEIGHT;
+global.pwd_lbl  = 0;
+global.pwd_buls = 0;
+global.pwd_err  = 0;
+
+global.frame    = 0;
+global.phase    = 0;
+global.pwd_mode = 0;
+
+fun refresh_callback() {
+    global.frame = global.frame + 1;
+
+    if (global.phase == 0) {
+        if (global.frame >= 20) {
+            global.s5.SetOpacity(1);
+            global.phase = 1;
+        }
+    }
+    if (global.phase == 1) {
+        if (global.frame >= 50) {
+            global.s6.SetOpacity(1);
+            global.phase = 2;
+        }
+    }
+    if (global.phase == 2) {
+        if (global.frame >= 80) {
+            global.s7.SetOpacity(1);
+            global.phase = 3;
+        }
+    }
+    if (global.phase == 3) {
+        if (global.frame >= 120) {
+            global.s8.SetOpacity(1);
+            global.phase = 4;
+        }
+    }
+    if (global.pwd_mode == 0) {
+        if (global.phase == 4) {
+            if (Math.Int(global.frame % 30) < 15) {
+                global.cur.SetOpacity(1);
+            } else {
+                global.cur.SetOpacity(0);
+            }
+        }
+    }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun display_password_callback(prompt, bullets) {
+    global.pwd_mode = 1;
+    global.cur.SetOpacity(0);
+
+    if (global.pwd_lbl != 0) { global.pwd_lbl.SetOpacity(0); }
+    if (global.pwd_err != 0) { global.pwd_err.SetOpacity(0); }
+    if (global.pwd_buls != 0) { global.pwd_buls.SetOpacity(0); }
+
+    global.pwd_lbl = Sprite(Image("pwd_label.png"));
+    global.pwd_lbl.SetX(global.TX);
+    global.pwd_lbl.SetY(global.PWD_Y);
+    global.pwd_lbl.SetZ(3);
+
+    bstr = "";
+    bi = 0;
+    while (bi < bullets) {
+        bstr = bstr + "*";
+        bi = bi + 1;
+    }
+    bstr = bstr + "_";
+
+    bimg = Image.Text(bstr, global.PWD_R, global.PWD_G, global.PWD_B, 1, "C64 Pro Mono", global.FSIZE);
+    global.pwd_buls = Sprite(bimg);
+    global.pwd_buls.SetX(global.TX);
+    global.pwd_buls.SetY(global.PWD_Y + global.LHEIGHT);
+    global.pwd_buls.SetZ(3);
+}
+
+fun display_normal_callback() {
+    global.pwd_mode = 0;
+    if (global.pwd_lbl != 0) { global.pwd_lbl.SetOpacity(0); }
+    if (global.pwd_buls != 0) { global.pwd_buls.SetOpacity(0); }
+    if (global.pwd_err != 0) { global.pwd_err.SetOpacity(0); }
+}
+
+fun password_incorrect_callback() {
+    if (global.pwd_buls != 0) { global.pwd_buls.SetOpacity(0); }
+    if (global.pwd_err != 0) { global.pwd_err.SetOpacity(0); }
+    global.pwd_err = Sprite(Image("pwd_error.png"));
+    global.pwd_err.SetX(global.TX);
+    global.pwd_err.SetY(global.PWD_Y + global.LHEIGHT);
+    global.pwd_err.SetZ(3);
+}
+
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayQuestionFunction(display_password_callback);
+
+fun progress_callback(duration, progress) { }
+Plymouth.SetBootProgressFunction(progress_callback);
+
+fun message_callback(text) { }
+Plymouth.SetMessageFunction(message_callback);
+
+fun quit_callback() { }
+Plymouth.SetQuitFunction(quit_callback);

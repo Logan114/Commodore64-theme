@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Commodore 69
+Description=C64-style boot splash — COMMODORE 69 BASIC V4.20, 16G RAM, LUKS passphrase dialog. v5: animated boot sequence + CRT scanlines.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/commodore69
+ScriptFile=/usr/share/plymouth/themes/commodore69/commodore69.script
+Font=C64 Pro Mono 16
